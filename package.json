@@ -132,7 +132,7 @@
     "nx": "22.7.10",
     "prettier": "3.9.6",
     "semantic-release": "25.0.9",
-    "ts-jest": "29.4.12",
+    "ts-jest": "29.4.15",
     "ts-node": "10.9.2",
     "type-fest": "5.9.0",
     "typescript": "5.9.3"
