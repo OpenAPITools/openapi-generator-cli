@@ -134,7 +134,7 @@
     "semantic-release": "25.0.9",
     "ts-jest": "29.4.15",
     "ts-node": "10.9.2",
-    "type-fest": "5.9.0",
+    "type-fest": "5.10.0",
     "typescript": "5.9.3"
   }
 }
