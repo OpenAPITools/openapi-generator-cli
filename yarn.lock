@@ -2180,10 +2180,10 @@
   dependencies:
     "@tybys/wasm-util" "^0.10.2"
 
-"@nestjs/axios@^4.0.0":
-  version "4.0.1"
-  resolved "https://registry.yarnpkg.com/@nestjs/axios/-/axios-4.0.1.tgz#7ff73f47727b67dc04410ac6e9b3329401ebbb65"
-  integrity sha512-68pFJgu+/AZbWkGu65Z3r55bTsCPlgyKaV4BSG8yUAD72q1PPuyVRgUwFv6BxdnibTUHlyxm06FmYWNC+bjN7A==
+"@nestjs/axios@^12.0.0":
+  version "12.0.3"
+  resolved "https://registry.yarnpkg.com/@nestjs/axios/-/axios-12.0.3.tgz#79459acd1cf6182cd1600961a92b2fc09a5ad099"
+  integrity sha512-Oe5J1IXlTEs+8Q+ncCCc1EYCmwcMVrZJ9ksqGV0KHFOBE5hpDPIqANF24cPvIYU5crii/L00tNM/JpuJd+PcDg==
 
 "@nestjs/common@^11.0.16":
   version "11.2.12"
