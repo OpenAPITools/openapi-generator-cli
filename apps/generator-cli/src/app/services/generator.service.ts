@@ -168,6 +168,11 @@ export class GeneratorService {
           .replace(/[\s_]+/g, '-')
           .toLowerCase();
 
+        // a flag without a value switches its option on, so `false` must not add it
+        if ((v as unknown) === false && key !== 'strict-spec') {
+          return undefined;
+        }
+
         const value = (() => {
           // arrays are passed as comma separated lists, matching the csv
           // semantics of CLI flags like --openapi-generator-ignore-list
@@ -183,7 +188,8 @@ export class GeneratorService {
             case 'bigint':
               return `${v}`;
             case 'boolean':
-              return undefined;
+              // --strict-spec is the one option which takes true/false as value
+              return key === 'strict-spec' ? `${v}` : undefined;
             default:
               if (this.configService.useDocker) {
                 v = this.replacePlaceholders(placeholders, v);
@@ -204,6 +210,7 @@ export class GeneratorService {
 
         return value === undefined ? `--${key}` : `--${key}=${value}`;
       })
+      .filter((arg) => arg !== undefined)
       .join(' ');
 
     return this.cmd(

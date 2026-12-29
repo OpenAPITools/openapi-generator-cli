@@ -86,7 +86,7 @@ describe('GeneratorService', () => {
           bar: {
             glob: 'bar/abc/**/*.yaml',
             output: 'bar/#{name}',
-            someBool: false,
+            someBool: true,
           },
         },
         ['no-glob.json']: {
@@ -102,6 +102,18 @@ describe('GeneratorService', () => {
             relDir: '#{relDir}',
             relPath: '#{relPath}',
             ext: '#{ext}',
+          },
+        },
+        ['booleans.json']: {
+          booleans: {
+            inputSpec: 'http://example.local/openapi.json',
+            output: 'booleans',
+            skipValidateSpec: false,
+            skipOverwrite: false,
+            dryRun: false,
+            minimalUpdate: true,
+            strictSpec: false,
+            verbose: true,
           },
         },
         ['ignore-list.json']: {
@@ -271,6 +283,18 @@ describe('GeneratorService', () => {
               `--rel-dir="#{relDir}"`,
               `--rel-path="#{relPath}"`,
               `--ext="json"`,
+            ]),
+          ],
+        ],
+        [
+          'booleans.json',
+          [
+            cmd('[booleans] http://example.local/openapi.json', [
+              `--input-spec="http://example.local/openapi.json"`,
+              `--output="booleans"`,
+              '--minimal-update',
+              '--strict-spec=false',
+              '--verbose',
             ]),
           ],
         ],
