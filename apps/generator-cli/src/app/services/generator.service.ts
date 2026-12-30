@@ -18,6 +18,10 @@ interface GeneratorConfig {
   [key: string]: unknown;
 }
 
+// Engine options taking a repeatable list of flags (arity "..."): an array value is
+// written as one flag per item, as the engine does not split a joined one
+const REPEATABLE_KEYS = new Set(['inputSpecFiles']);
+
 @Injectable()
 export class GeneratorService {
   private readonly configPath = 'generator-cli.generators';
@@ -168,42 +172,43 @@ export class GeneratorService {
           .replace(/[\s_]+/g, '-')
           .toLowerCase();
 
+        if (Array.isArray(v) && REPEATABLE_KEYS.has(k)) {
+          return v
+            .map((item, index) =>
+              this.serializeValue(
+                cwd,
+                key,
+                `${key}-${index}`,
+                item,
+                placeholders,
+                dockerVolumes,
+              ),
+            )
+            .filter((serialized) => serialized !== undefined)
+            .map((serialized) => `--${key}=${serialized}`)
+            .join(' ');
+        }
+
         const value = (() => {
           // arrays are passed as comma separated lists, matching the csv
           // semantics of CLI flags like --openapi-generator-ignore-list
           if (Array.isArray(v)) {
             return `"${v.join(',')}"`;
           }
-          switch (typeof v) {
-            case 'object':
-              return `"${Object.entries(v)
-                .map((z) => z.join('='))
-                .join(',')}"`;
-            case 'number':
-            case 'bigint':
-              return `${v}`;
-            case 'boolean':
-              return undefined;
-            default:
-              if (this.configService.useDocker) {
-                v = this.replacePlaceholders(placeholders, v);
 
-                if (key === 'output') {
-                  fs.ensureDirSync(v);
-                }
-
-                if (fs.existsSync(v)) {
-                  dockerVolumes[`/local/${key}`] = path.resolve(cwd, v);
-                  return `"/local/${key}"`;
-                }
-              }
-
-              return `"${v}"`;
-          }
+          return this.serializeValue(
+            cwd,
+            key,
+            key,
+            v,
+            placeholders,
+            dockerVolumes,
+          );
         })();
 
         return value === undefined ? `--${key}` : `--${key}=${value}`;
       })
+      .filter(Boolean)
       .join(' ');
 
     return this.cmd(
@@ -211,6 +216,44 @@ export class GeneratorService {
       this.replacePlaceholders(placeholders, command),
       dockerVolumes
     );
+  }
+
+  private serializeValue(
+    cwd: string,
+    key: string,
+    dockerKey: string,
+    v: unknown,
+    placeholders: { [key: string]: string },
+    dockerVolumes: { [containerPath: string]: string }
+  ): string | undefined {
+    switch (typeof v) {
+      case 'object':
+        return `"${Object.entries(v as Record<string, unknown>)
+          .map((z) => z.join('='))
+          .join(',')}"`;
+      case 'number':
+      case 'bigint':
+        return `${v}`;
+      case 'boolean':
+        return undefined;
+      default: {
+        let text = v as string;
+        if (this.configService.useDocker) {
+          text = this.replacePlaceholders(placeholders, text);
+
+          if (key === 'output') {
+            fs.ensureDirSync(text);
+          }
+
+          if (fs.existsSync(text)) {
+            dockerVolumes[`/local/${dockerKey}`] = path.resolve(cwd, text);
+            return `"/local/${dockerKey}"`;
+          }
+        }
+
+        return `"${text}"`;
+      }
+    }
   }
 
   private replacePlaceholders(

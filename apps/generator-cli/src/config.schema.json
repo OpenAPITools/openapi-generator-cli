@@ -300,6 +300,13 @@
           "type": "string",
           "description": "location of the OpenAPI spec, as URL or file (required if not loaded via config using -c)"
         },
+        "inputSpecFiles": {
+          "type": "array",
+          "description": "repeat the flag for each file: additional specification files to merge into the one given with inputSpec (needs engine 7.24 or later)",
+          "items": {
+            "type": "string"
+          }
+        },
         "ignoreFileOverride": {
           "type": "string",
           "description": "specifies an override location for the .openapi-generator-ignore file. Most useful on initial generation.\n"
