@@ -190,6 +190,8 @@ export class GeneratorService {
         }
 
         const value = (() => {
+          // arrays are passed as comma separated lists, matching the csv
+          // semantics of CLI flags like --openapi-generator-ignore-list
           if (Array.isArray(v)) {
             return `"${v.join(',')}"`;
           }
