@@ -104,6 +104,15 @@ describe('GeneratorService', () => {
             ext: '#{ext}',
           },
         },
+        ['merge.json']: {
+          merge: {
+            inputSpec: 'main.yaml',
+            inputSpecFiles: ['a.yaml', 'b.yaml'],
+            'openapi-generator-ignore-list': ['x', 'y'],
+            output: 'merge/#{name}',
+            generatorName: 'typescript-axios',
+          },
+        },
       };
 
       const specFiles = {
@@ -244,6 +253,19 @@ describe('GeneratorService', () => {
               `--rel-dir="#{relDir}"`,
               `--rel-path="#{relPath}"`,
               `--ext="json"`,
+            ]),
+          ],
+        ],
+        [
+          'merge.json',
+          [
+            cmd('[merge] main.yaml', [
+              `--input-spec="main.yaml"`,
+              `--input-spec-files="a.yaml"`,
+              `--input-spec-files="b.yaml"`,
+              `--openapi-generator-ignore-list="x,y"`,
+              `--output="merge/main"`,
+              `--generator-name="typescript-axios"`,
             ]),
           ],
         ],
